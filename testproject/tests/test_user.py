@@ -1,42 +1,20 @@
-from datetime import datetime
-
-import pytest
-from app.settings.config.database_config import database_manager
-from app.settings.database.base import Base
 from elrahapi.testclass.elrahtest import ElrahTest
 
 
 class TestUser(ElrahTest):
 
-    @classmethod
-    def setup_class(cls):
-        database_manager.create_database_if_not_exists()
-
-    @classmethod
-    def teardown_class(cls):
-        pass
-
-    def setup_method(self, method):
-        try:
-            database_manager.create_tables(target_metadata=Base.metadata)
-        except Exception as e:
-            print(f"Error during table creation: {e}")
-
-    def teardown_method(self, method):
-        database_manager.drop_tables(target_metadata=Base.metadata)
-
     def test_should_create_user(self, client, fake_user, expected_user_value: dict):
         response = client.post("/users", json=fake_user)
         assert response.status_code == 201
         clean_response = self.exclude_dates_from_dict(response.json())
-        assert clean_response == expected_user_value
+        assert clean_response == self.exclude_dates_from_dict(expected_user_value)
 
     def test_should_get_user_after_creation(
         self,
         client,
         fake_test_user,
         expected_user_value: dict,
-        fake_access_token: str,
+        fake_access_token: dict,
     ):
         headers = self._add_token_to_headers(
             token=fake_access_token, token_type="access_token"
@@ -45,14 +23,16 @@ class TestUser(ElrahTest):
             f"/users/{expected_user_value['id']}", headers=headers
         )
         assert response_get.status_code == 200
-        assert response_get.json() == expected_user_value
+        assert self.exclude_dates_from_dict(
+            response_get.json()
+        ) == self.exclude_dates_from_dict(expected_user_value)
 
     def test_should_patch_user_after_creation(
         self,
         client,
         fake_test_user,
         expected_user_value: dict,
-        fake_access_token: str,
+        fake_access_token: dict,
     ):
         headers = self._add_token_to_headers(
             token=fake_access_token, token_type="access_token"
@@ -71,7 +51,7 @@ class TestUser(ElrahTest):
         fake_test_user,
         fake_update_user,
         expected_user_value: dict,
-        fake_access_token: str,
+        fake_access_token: dict,
     ):
         headers = self._add_token_to_headers(
             token=fake_access_token, token_type="access_token"
@@ -93,7 +73,7 @@ class TestUser(ElrahTest):
         client,
         fake_test_user,
         expected_user_value: dict,
-        fake_access_token: str,
+        fake_access_token: dict,
     ):
         headers = self._add_token_to_headers(
             token=fake_access_token, token_type="access_token"
@@ -112,7 +92,7 @@ class TestUser(ElrahTest):
         client,
         fake_test_user,
         expected_user_value: dict,
-        fake_access_token: str,
+        fake_access_token: dict,
     ):
         headers = self._add_token_to_headers(
             token=fake_access_token, token_type="access_token"

@@ -72,25 +72,38 @@ user_router = user_router_provider.get_mixed_router(
         DefaultRoutesName.PATCH,
         DefaultRoutesName.READ_ALL,
     ],
+    exclude_routes_name=[],
 )
 
 
 authentication_router_provider = AuthenticationRouterProvider(
     authentication=authentication,
 )
-authentication_router = authentication_router_provider.get_auth_router()
+authentication_router = authentication_router_provider.get_auth_router(
+    exclude_routes_name=[]
+)
 user_privilege_router = user_privilege_router_provider.get_custom_router(
-    type_route=TypeRoute.PROTECTED, routes_name=DEFAULT_ROUTES_NAME
+    type_route=TypeRoute.PROTECTED,
+    routes_name=DEFAULT_ROUTES_NAME,
+    exclude_routes_name=[],
 )
 user_role_router = user_role_router_provider.get_custom_router(
-    type_route=TypeRoute.PROTECTED, routes_name=DEFAULT_ROUTES_NAME
+    type_route=TypeRoute.PROTECTED,
+    routes_name=DEFAULT_ROUTES_NAME,
+    exclude_routes_name=[],
 )
 role_router = role_router_provider.get_custom_router(
-    type_route=TypeRoute.PROTECTED, routes_name=DEFAULT_ROUTES_NAME
+    type_route=TypeRoute.PROTECTED,
+    routes_name=DEFAULT_ROUTES_NAME,
+    exclude_routes_name=[],
 )
 privilege_router = privilege_router_provider.get_custom_router(
-    type_route=TypeRoute.PROTECTED, routes_name=DEFAULT_ROUTES_NAME
+    type_route=TypeRoute.PROTECTED,
+    routes_name=DEFAULT_ROUTES_NAME,
+    exclude_routes_name=[],
 )
 role_privilege_router = role_privilege_router_provider.get_custom_router(
-    type_route=TypeRoute.PROTECTED, routes_name=DEFAULT_ROUTES_NAME
+    type_route=TypeRoute.PROTECTED,
+    routes_name=DEFAULT_ROUTES_NAME,
+    exclude_routes_name=[],
 )

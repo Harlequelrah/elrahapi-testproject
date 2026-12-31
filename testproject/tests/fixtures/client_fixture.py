@@ -6,6 +6,6 @@ from app.main import app
 
 
 @pytest.fixture
-def client():
-    client = TestClient(app)
-    yield client
+def client(reset_test_database):
+    with TestClient(app) as client:
+        yield client
