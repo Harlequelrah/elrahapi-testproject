@@ -1,5 +1,5 @@
 import pytest
-from elrahapi.utility.utils import exclude_dates_from_json, update_expected_value_dates
+from elrahapi.utility.utils import exclude_dates_from_json
 
 from .client_fixture import client
 
@@ -45,13 +45,14 @@ def fake_update_user():
 @pytest.fixture
 def fake_test_user(client, fake_user, expected_user_value):
     user_create = client.post("/users", json=fake_user)
+    assert user_create.status_code == 201, user_create.text
     user_create_json = user_create.json()
-    if (
-        user_create.status_code == 201
-        and user_create_json == update_expected_value_dates(expected_user_value)
-    ):
-        return user_create.json()
-    return None
+    actual_without_dates = exclude_dates_from_json(user_create_json.copy())
+    expected_without_dates = exclude_dates_from_json(expected_user_value.copy())
+    assert actual_without_dates == expected_without_dates, (
+        f"Expected {expected_without_dates}, got {actual_without_dates}"
+    )
+    return user_create_json
 
 
 @pytest.fixture

@@ -1,35 +1,50 @@
-from datetime import datetime
+from datetime import timedelta
 
-import pytest
-from app.settings.config.database_config import database_manager
-from app.settings.database.base import Base
+from app.settings.config.auth_config import authentication
+from elrahapi.authentication.token import TokenType
 from elrahapi.testclass.elrahtest import ElrahTest
-from elrahapi.utility.utils import update_expected_value_dates
 
 
 class TestAuthentication(ElrahTest):
 
-    @classmethod
-    def setup_class(cls):
-        database_manager.create_database_if_not_exists()
-
-    @classmethod
-    def teardown_class(cls):
-        pass
-
-    def setup_method(self, method):
-        try:
-
-            database_manager.create_tables(target_metadata=Base.metadata)
-        except Exception as e:
-            print(f"Error during table creation: {e}")
-
-    def teardown_method(self, method):
-        database_manager.drop_tables(target_metadata=Base.metadata)
-
     def test_should_login_user(self, client, fake_test_user, credentials):
         response = client.post("/auth/login", json=credentials)
-        assert response.status_code == 200
+        assert response.status_code == 200, response.text
+
+    def test_should_reject_invalid_login(self, client, credentials):
+        response = client.post(
+            "/auth/login",
+            json={
+                "username": credentials["username"],
+                "password": "incorrect-password",
+            },
+        )
+        assert response.status_code == 401
+
+    def test_should_reject_current_user_without_token(self, client):
+        response = client.get("/auth/read-current-user")
+        assert response.status_code == 401
+
+    def test_should_reject_current_user_with_invalid_token(self, client):
+        response = client.get(
+            "/auth/read-current-user",
+            headers={"Authorization": "Bearer invalid.token.value"},
+        )
+        assert response.status_code == 401
+
+    def test_should_reject_current_user_with_expired_token(
+        self, client, fake_test_user
+    ):
+        token = authentication.create_token(
+            data={"sub": str(fake_test_user["id"])},
+            token_type=TokenType.ACCESS_TOKEN,
+            expires_delta=timedelta(seconds=-1),
+        )
+        response = client.get(
+            "/auth/read-current-user",
+            headers={"Authorization": f"Bearer {token['access_token']}"},
+        )
+        assert response.status_code == 401
 
     def test_should_login_user_by_swagger(self, client, fake_test_user, credentials):
         response = client.post("/auth/tokenUrl", data=credentials)
@@ -54,8 +69,9 @@ class TestAuthentication(ElrahTest):
         response_current_user_json["user_roles"] = []
         response_current_user_json["user_privileges"] = []
         assert response_current_user.status_code == 200
-        expected_user_value = update_expected_value_dates(expected_user_value)
-        assert response_current_user_json == expected_user_value
+        assert self.exclude_dates_from_dict(
+            response_current_user_json
+        ) == self.exclude_dates_from_dict(expected_user_value)
 
     def test_should_read_user_by_sub(
         self,
@@ -74,8 +90,9 @@ class TestAuthentication(ElrahTest):
         response_user["user_roles"] = []
         response_user["user_privileges"] = []
         assert response_current_user.status_code == 200
-        expected_user_value = update_expected_value_dates(expected_user_value)
-        assert response_user == expected_user_value
+        assert self.exclude_dates_from_dict(response_user) == self.exclude_dates_from_dict(
+            expected_user_value
+        )
 
     def test_should_change_user_state(
         self,
@@ -95,6 +112,27 @@ class TestAuthentication(ElrahTest):
         assert response_get_user.status_code == 200
         response_get_user_json = response_get_user.json()
         assert response_get_user_json["is_active"] is False
+
+    def test_inactive_user_cannot_login_and_can_be_reactivated(
+        self, client, fake_test_user, credentials
+    ):
+        login = client.post("/auth/login", json=credentials)
+        assert login.status_code == 200, login.text
+        headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+        deactivated = client.put(
+            f"/auth/change-user-state/{fake_test_user['id']}", headers=headers
+        )
+        assert deactivated.status_code == 204
+        inactive_login = client.post("/auth/login", json=credentials)
+        assert inactive_login.status_code == 403
+
+        reactivated = client.put(
+            f"/auth/change-user-state/{fake_test_user['id']}", headers=headers
+        )
+        assert reactivated.status_code == 204
+        active_login = client.post("/auth/login", json=credentials)
+        assert active_login.status_code == 200, active_login.text
 
     def test_should_refresh_token(
         self,

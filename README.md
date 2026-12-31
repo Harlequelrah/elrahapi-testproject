@@ -1,6 +1,7 @@
 ![Logo](https://raw.githubusercontent.com/Harlequelrah/Library-ElrahAPI/main/Elrah.png)
 
 # Description
+
 Ceci est un repository hébergeant différentes versions de tests en cours ou fini de Elrah-API
 
 ## Installation
@@ -18,32 +19,38 @@ Ceci est un repository hébergeant différentes versions de tests en cours ou fi
   cd elrahapi testproject
 ```
 
--  **Création d'un environnement virtuel :**
+- **Création d'un environnement virtuel :**
+
 ```bash
   python -m venv env
 ```
+
 ou
+
 ```bash
   virtualenv env
 ```
 
--  **Installation des dépendances :**
+- **Installation des dépendances :**
+
 ```bash
   pip install -r requirements.txt
 ```
 
--  **Initialisation des variables d'environnement :**
+- **Initialisation des variables d'environnement :**
+
 ```bash
   cp .env.example .env
 ```
 
--  **Initialisation d'alembic (Optionnel) :**
+- **Initialisation d'alembic (Optionnel) :**
+
 ```python
   alembic init alembic
 ```
 
-
 - **Lancement du serveur :**
+
 ```python
   elrahapi run
 ```
@@ -60,12 +67,8 @@ ou
 
 - Models :
 
-
-
 # Contact ou Support
 
 Pour des questions ou du support, contactez-moi .
 
 - **`Mail`** : **maximeatsoudegbovi@gmail.com**
-
-- **`Telephone`** : **+228 91361029**
